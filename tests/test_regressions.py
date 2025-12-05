@@ -47,3 +47,22 @@ def test_verbose_redirected_stdout_separator(httpbin):
         Expect.RESPONSE_HEADERS,
         Expect.BODY,
     ])
+
+def test_field_value_with_spaces(httpbin):
+    r = http('--offline', 'POST', httpbin.url + '/post', 'name=Foo Bar')
+    assert '"name": "Foo Bar"' in str(r)
+
+def test_empty_field_value(httpbin):
+    """
+    Regression test: Ensure empty string values are preserved correctly.
+    """
+    r = http('--offline', 'POST', httpbin.url + '/post', 'empty=')
+    assert '"empty": ""' in str(r)
+
+
+def test_field_value_with_multiple_spaces(httpbin):
+    """
+    Regression test: Ensure multiple spaces inside values are preserved.
+    """
+    r = http('--offline', 'POST', httpbin.url + '/post', 'spaced=hello   world')
+    assert '"spaced": "hello   world"' in str(r)
